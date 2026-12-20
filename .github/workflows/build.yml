@@ -14,14 +14,11 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 25
+          java-version: "25"
 
-      # No Gradle wrapper in this project, so install Gradle directly.
-      # (If you copy gradlew + gradle/wrapper/ over from your chest mod repo,
-      #  you can drop this step and run ./gradlew build instead.)
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 9.5.1
+          gradle-version: "9.5.1"
 
       - name: Build
         run: gradle build --no-daemon
@@ -29,4 +26,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: customitems-jar
-          path: build/libs/*.jar
+          path: "build/libs/*.jar"
