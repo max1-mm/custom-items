@@ -1,38 +1,32 @@
-plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
-	id 'maven-publish'
-}
+name: build
 
-version = project.mod_version
-group = project.maven_group
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 
-base {
-	archivesName = project.archives_base_name
-}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
-repositories {
-}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
 
-dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-}
+      # No Gradle wrapper in this project, so install Gradle directly.
+      # (If you copy gradlew + gradle/wrapper/ over from your chest mod repo,
+      #  you can drop this step and run ./gradlew build instead.)
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.5.1
 
-processResources {
-	inputs.property "version", project.version
+      - name: Build
+        run: gradle build --no-daemon
 
-	filesMatching("fabric.mod.json") {
-		expand "version": inputs.properties.version
-	}
-}
-
-tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
-}
-
-java {
-	withSourcesJar()
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
-}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: customitems-jar
+          path: build/libs/*.jar
